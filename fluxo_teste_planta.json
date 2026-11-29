@@ -1,0 +1,569 @@
+[
+ {
+  "id": "aqA_tab",
+  "type": "tab",
+  "label": "Parte A - teste da planta do aquário",
+  "disabled": false,
+  "info": "Planta simulada do aquário (Trabalho Final C213). Reinicie, escolha um u e ligue o relógio. O CSV aquario_log.csv é gravado na pasta onde o Node-RED foi iniciado."
+ },
+ {
+  "id": "aqA_c1",
+  "type": "comment",
+  "z": "aqA_tab",
+  "name": "1) Reiniciar o experimento",
+  "info": "",
+  "x": 170,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "aqA_rst",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "Reiniciar (T = 20 °C)",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 150,
+  "y": 80,
+  "wires": [
+   [
+    "aqA_frst"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_frst",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "reiniciar",
+  "func": "// Reinicia o experimento: água e sala a 20 °C, contador zerado.\n// O próximo registro no CSV começa com um cabeçalho novo (= novo experimento).\nflow.set('T', 20.0);\nflow.set('Tamb', 20.0);\nflow.set('passo', 0);\nnode.status({fill:'blue', shape:'dot', text:'reiniciado: T = 20 °C'});\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 80,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_c2",
+  "type": "comment",
+  "z": "aqA_tab",
+  "name": "2) Potência de teste u (%)",
+  "info": "",
+  "x": 170,
+  "y": 140,
+  "wires": []
+ },
+ {
+  "id": "aqA_u0",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "u = 0 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "0",
+  "payloadType": "num",
+  "x": 150,
+  "y": 180,
+  "wires": [
+   [
+    "aqA_fu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_u33",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "u = 33 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "33",
+  "payloadType": "num",
+  "x": 150,
+  "y": 220,
+  "wires": [
+   [
+    "aqA_fu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_u50",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "u = 50 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "50",
+  "payloadType": "num",
+  "x": 150,
+  "y": 260,
+  "wires": [
+   [
+    "aqA_fu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_u67",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "u = 67 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "67",
+  "payloadType": "num",
+  "x": 150,
+  "y": 300,
+  "wires": [
+   [
+    "aqA_fu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_u100",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "u = 100 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "100",
+  "payloadType": "num",
+  "x": 150,
+  "y": 340,
+  "wires": [
+   [
+    "aqA_fu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_fu",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "define u",
+  "func": "// Guarda a potência de teste escolhida (0 a 100 %).\nflow.set('u', Number(msg.payload));\nnode.status({fill:'green', shape:'dot', text:'u = ' + msg.payload + ' %'});\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 260,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_c3",
+  "type": "comment",
+  "z": "aqA_tab",
+  "name": "SP de referência (só para o erro no CSV)",
+  "info": "",
+  "x": 210,
+  "y": 400,
+  "wires": []
+ },
+ {
+  "id": "aqA_sp24",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "SP = 24 °C",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "24",
+  "payloadType": "num",
+  "x": 150,
+  "y": 440,
+  "wires": [
+   [
+    "aqA_fsp"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_sp26",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "SP = 26 °C",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "26",
+  "payloadType": "num",
+  "x": 150,
+  "y": 480,
+  "wires": [
+   [
+    "aqA_fsp"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_sp28",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "SP = 28 °C",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "28",
+  "payloadType": "num",
+  "x": 150,
+  "y": 520,
+  "wires": [
+   [
+    "aqA_fsp"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_fsp",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "define SP",
+  "func": "// Set point de teste (no fluxo final vem do dashboard).\nflow.set('sp', Number(msg.payload));\nnode.status({fill:'green', shape:'ring', text:'SP = ' + msg.payload + ' °C'});\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 480,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_c4",
+  "type": "comment",
+  "z": "aqA_tab",
+  "name": "Perturbações",
+  "info": "",
+  "x": 130,
+  "y": 580,
+  "wires": []
+ },
+ {
+  "id": "aqA_t16",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "Sala a 16 °C",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "16",
+  "payloadType": "num",
+  "x": 150,
+  "y": 620,
+  "wires": [
+   [
+    "aqA_ftamb"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_t20",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "Sala a 20 °C",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "20",
+  "payloadType": "num",
+  "x": 150,
+  "y": 660,
+  "wires": [
+   [
+    "aqA_ftamb"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_ftamb",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "define Tamb",
+  "func": "// Perturbação: muda a temperatura da sala.\nflow.set('Tamb', Number(msg.payload));\nnode.status({fill:'yellow', shape:'dot', text:'Tamb = ' + msg.payload + ' °C'});\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 640,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_troca",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "Troca de 20% da água",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 150,
+  "y": 700,
+  "wires": [
+   [
+    "aqA_ftroca"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_ftroca",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "pede troca",
+  "func": "// Perturbação: pede uma troca de 20% da água no próximo passo.\nflow.set('trocaPendente', true);\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 700,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_c5",
+  "type": "comment",
+  "z": "aqA_tab",
+  "name": "3) Relógio: 1 s = 1 passo = 15 min",
+  "info": "",
+  "x": 690,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "aqA_clk",
+  "type": "inject",
+  "z": "aqA_tab",
+  "name": "relógio 1 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "1",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 650,
+  "y": 80,
+  "wires": [
+   [
+    "aqA_fleu"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_fleu",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "lê u",
+  "func": "// A cada tique do relógio: envia o u atual para a planta.\n// No fluxo final, este nó é substituído pela saída do controlador fuzzy.\nlet u = flow.get('u');\nif (u === undefined) { u = 50; flow.set('u', u); }\nmsg.payload = u;\nif (flow.get('trocaPendente') === true) {   // perturbação: troca de água\n    msg.trocaAgua = true;\n    flow.set('trocaPendente', false);\n}\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 820,
+  "y": 80,
+  "wires": [
+   [
+    "aqA_planta"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_planta",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "Planta do aquário",
+  "func": "// =====================================================================\n// PLANTA SIMULADA: temperatura da água de um aquário de 100 L\n// Nó \"function\" do Node-RED  (Trabalho Final C213, Parte A)\n//\n// Modelo discreto de 1ª ordem (material \"Calibração da Planta\"):\n//     T[k] = a·T[k-1] + b·u[k] + (1 - a)·Tamb\n//\n//   T     temperatura da água (°C)              -> saída da planta\n//   u     potência do aquecedor (0 a 100 %)     -> vem do controlador fuzzy\n//   Tamb  temperatura do ar da sala (°C)        -> perturbação\n//   a     inércia térmica (0,95)  : a água guarda 95% do estado a cada passo\n//   b     ganho do aquecedor (0,006 °C por % por passo)\n//\n// Cada execução = 1 passo de simulação = 15 min do aquário real\n// (o inject roda a cada 1 s, então a simulação é ~900x acelerada).\n//\n// ENTRADA  msg.payload = u (número de 0 a 100)\n// SAÍDA    msg.payload = T (°C, 2 casas decimais)\n//          msg.topic   = \"aquario/temperatura\"\n//\n// Estado guardado no contexto do flow:\n//   flow.T     temperatura atual da água\n//   flow.Tamb  temperatura da sala (pode ser alterada pelo dashboard)\n// =====================================================================\n\n// ---- parâmetros calibrados (ver seção 4.8 do relatório) -------------\nconst a = 0.95;      // inércia: (1-a) = fração do \"desequilíbrio\" trocada por passo\nconst b = 0.006;     // ganho: 250 W x 0,048 K/W x (1-a) / 100\nconst T_INICIAL = 20.0;   // água começa na temperatura da sala\n\n// ---- leitura do estado e da perturbação -----------------------------\nlet T    = flow.get('T');\nlet Tamb = flow.get('Tamb');\nif (T === undefined)    T = T_INICIAL;\nif (Tamb === undefined) Tamb = 20.0;\n\n// ---- entrada do controlador, saturada nos limites físicos ----------\nlet u = Number(msg.payload);\nif (isNaN(u)) u = 0;\nu = Math.min(Math.max(u, 0), 100);\n\n// ---- troca parcial de água (perturbação opcional) ------------------\n// se chegar msg.trocaAgua = true, 20% da água é trocada por água a Tamb\nif (msg.trocaAgua === true) {\n    T = 0.8 * T + 0.2 * Tamb;\n}\n\n// ---- equação da planta ---------------------------------------------\nT = a * T + b * u + (1 - a) * Tamb;\n\n// ---- guarda o estado e publica -------------------------------------\nflow.set('T', T);\nmsg.payload = Math.round(T * 100) / 100;\nmsg.topic = 'aquario/temperatura';\nreturn msg;\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 850,
+  "y": 140,
+  "wires": [
+   [
+    "aqA_log",
+    "aqA_dbg"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_log",
+  "type": "function",
+  "z": "aqA_tab",
+  "name": "registro CSV",
+  "func": "// ===================================================================\n// REGISTRO EM CSV (usado na seção 4.10)\n// Lê do contexto do flow: sp, T, u, Tamb. Escreve uma linha por passo:\n//   passo,horas,sp,T,u,erro,Tamb\n// Depois de cada \"Reiniciar\" escreve um cabeçalho novo, assim cada\n// experimento fica separado no mesmo arquivo.\n// No fluxo final (Pessoa C), basta ligar este nó depois da planta e\n// manter flow.sp e flow.u atualizados.\n// ===================================================================\nlet passo = (flow.get('passo') || 0) + 1;\nflow.set('passo', passo);\nconst sp   = flow.get('sp');\nconst T    = flow.get('T');\nconst u    = flow.get('u');\nconst Tamb = flow.get('Tamb');\nconst horas = passo * 0.25;                       // 1 passo = 15 min\nconst erro  = (sp === undefined) ? '' : (sp - T).toFixed(3);\nlet linha = [passo, horas.toFixed(2), sp === undefined ? '' : sp,\n             T.toFixed(3), Number(u).toFixed(2), erro, Tamb].join(',');\nif (passo === 1) linha = 'passo,horas,sp,T,u,erro,Tamb\\n' + linha;\nmsg.payload = linha;\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 850,
+  "y": 200,
+  "wires": [
+   [
+    "aqA_file"
+   ]
+  ]
+ },
+ {
+  "id": "aqA_file",
+  "type": "file",
+  "z": "aqA_tab",
+  "name": "aquario_log.csv",
+  "filename": "aquario_log.csv",
+  "filenameType": "str",
+  "appendNewline": true,
+  "createDir": false,
+  "overwriteFile": "false",
+  "encoding": "none",
+  "x": 1080,
+  "y": 200,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "aqA_dbg",
+  "type": "debug",
+  "z": "aqA_tab",
+  "name": "T (°C)",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto",
+  "x": 1080,
+  "y": 140,
+  "wires": []
+ }
+]
