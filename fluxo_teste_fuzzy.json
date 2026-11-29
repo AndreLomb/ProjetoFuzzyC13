@@ -1,0 +1,248 @@
+[
+ {
+  "id": "fzB_tab",
+  "type": "tab",
+  "label": "Parte B - teste do fuzzy",
+  "info": "Clique em um inject e veja u e as regras ativas na aba de debug."
+ },
+ {
+  "id": "fzB_com",
+  "type": "comment",
+  "z": "fzB_tab",
+  "name": "Teste manual: {erro [°C], delta_erro [°C/passo]}",
+  "info": "",
+  "x": 260,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "fzB_in0",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=8  de=0",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":8,\"delta_erro\":0}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 90,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in1",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=2  de=0",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":2,\"delta_erro\":0}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 140,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in2",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=0  de=0",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":0,\"delta_erro\":0}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 190,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in3",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=0  de=-0.3",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":0,\"delta_erro\":-0.3}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 240,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in4",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=0  de=0.3",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":0,\"delta_erro\":0.3}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 290,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in5",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=-2  de=0",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":-2,\"delta_erro\":0}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 340,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_in6",
+  "type": "inject",
+  "z": "fzB_tab",
+  "name": "e=-8  de=-0.5",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"erro\":-8,\"delta_erro\":-0.5}",
+  "payloadType": "json",
+  "x": 150,
+  "y": 390,
+  "wires": [
+   [
+    "fzB_fz"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_fz",
+  "type": "function",
+  "z": "fzB_tab",
+  "name": "Controlador fuzzy",
+  "func": "// =====================================================================\n// CONTROLADOR FUZZY (Mamdani): temperatura do aquário\n// Nó \"function\" do Node-RED  (Trabalho Final C213, Parte B)\n//\n// ENTRADA  msg.payload = { erro: SP - T  [°C],  delta_erro: e[k] - e[k-1]  [°C/passo] }\n// SAÍDA    msg.payload = u, potência do aquecedor (número de 0 a 100 %)\n//          msg.topic   = \"aquario/u\"\n//          msg.fuzzy   = detalhes (pertinências e regras ativas), para depuração\n//\n// Etapas:  fuzzificar() -> inferir() -> defuzzificar()\n// =====================================================================\n\n// ---- universos de discurso ------------------------------------------\nconst UNIVERSO = {\n    erro:  [-8, 8],        // °C\n    delta: [-0.6, 0.6],    // °C por passo\n    saida: [0, 100]        // % de potência\n};\n\nconst TERMOS = ['NG', 'NP', 'Z', 'PP', 'PG'];\n\n// ---- funções de pertinência: trapézio [a, b, c, d] -------------------\n// sobe de a até b, vale 1 de b até c, desce de c até d.\n// Triângulo = trapézio com b == c.\nconst MF_ERRO = {\n    NG: [-8,   -8,   -3,   -0.5],\n    NP: [-3,   -0.5, -0.5,  0],\n    Z:  [-0.5,  0,    0,    0.5],\n    PP: [ 0,    0.5,  0.5,  3],\n    PG: [ 0.5,  3,    8,    8]\n};\nconst MF_DELTA = {\n    NG: [-0.6, -0.6, -0.6, -0.3],\n    NP: [-0.6, -0.3, -0.3,  0],\n    Z:  [-0.3,  0,    0,    0.3],\n    PP: [ 0,    0.3,  0.3,  0.6],\n    PG: [ 0.3,  0.6,  0.6,  0.6]\n};\n// saída: potência do aquecedor; Z fica no ponto de projeto (50 % mantém 26 °C)\nconst MF_SAIDA = {\n    NG: [ 0,  0, 10, 30],\n    NP: [10, 30, 30, 50],\n    Z:  [30, 50, 50, 70],\n    PP: [50, 70, 70, 90],\n    PG: [70, 90, 100, 100]\n};\n\n// ---- base de regras: REGRAS[termo do erro][termo do delta] -----------\n//            ∆e:  NG    NP    Z     PP    PG\nconst REGRAS = {\n    NG: { NG: 'NG', NP: 'NG', Z: 'NG', PP: 'NG', PG: 'NP' },\n    NP: { NG: 'NG', NP: 'NG', Z: 'NP', PP: 'Z',  PG: 'PP' },\n    Z:  { NG: 'NG', NP: 'NP', Z: 'Z',  PP: 'PP', PG: 'PG' },\n    PP: { NG: 'NP', NP: 'Z',  Z: 'PP', PP: 'PG', PG: 'PG' },\n    PG: { NG: 'PP', NP: 'PG', Z: 'PG', PP: 'PG', PG: 'PG' }\n};\n\n// ---- funções auxiliares ----------------------------------------------\nfunction saturar(x, min, max) {\n    return Math.min(Math.max(x, min), max);\n}\n\n// grau de pertinência de x no trapézio [a, b, c, d]\nfunction trapezio(x, [a, b, c, d]) {\n    if (x >= b && x <= c) return 1;               // platô (inclui os ombros)\n    if (x <= a || x >= d) return 0;               // fora do suporte\n    return x < b ? (x - a) / (b - a)              // rampa de subida\n                 : (d - x) / (d - c);             // rampa de descida\n}\n\n// 1) FUZZIFICAÇÃO: valor numérico -> grau em cada um dos 5 termos\nfunction fuzzificar(valor, conjuntos, universo) {\n    const x = saturar(valor, universo[0], universo[1]);\n    const graus = {};\n    for (const t of TERMOS) graus[t] = trapezio(x, conjuntos[t]);\n    return graus;\n}\n\n// 2) INFERÊNCIA (Mamdani): E = mínimo; regras com a mesma saída = máximo.\n// ativacao[t] é a altura em que o conjunto de saída t será recortado.\nfunction inferir(grausErro, grausDelta) {\n    const ativacao = { NG: 0, NP: 0, Z: 0, PP: 0, PG: 0 };\n    const regrasAtivas = [];\n    for (const te of TERMOS) {\n        for (const td of TERMOS) {\n            const w = Math.min(grausErro[te], grausDelta[td]);\n            if (w > 0) {\n                const ts = REGRAS[te][td];\n                ativacao[ts] = Math.max(ativacao[ts], w);\n                regrasAtivas.push({ erro: te, delta: td, saida: ts, grau: w });\n            }\n        }\n    }\n    return { ativacao, regrasAtivas };\n}\n\n// 3) DEFUZZIFICAÇÃO: centroide do conjunto agregado, amostrado em N pontos.\n//    mu(y) = max_t( min(ativacao[t], MF_SAIDA[t](y)) )\n//    u = soma(y * mu(y)) / soma(mu(y))\nfunction defuzzificar(ativacao) {\n    const [ymin, ymax] = UNIVERSO.saida;\n    const N = 200;                                // passo de 0,5 %\n    let numerador = 0, denominador = 0;\n    for (let i = 0; i <= N; i++) {\n        const y = ymin + (ymax - ymin) * i / N;\n        let mu = 0;\n        for (const t of TERMOS) {\n            const recortado = Math.min(ativacao[t], trapezio(y, MF_SAIDA[t]));\n            mu = Math.max(mu, recortado);         // agregação\n        }\n        numerador += y * mu;\n        denominador += mu;\n    }\n    return denominador > 0 ? numerador / denominador : null;\n}\n\n// ---- execução do nó ---------------------------------------------------\nconst entrada = msg.payload || {};\nconst erro = entrada.erro;\nconst delta = entrada.delta_erro;\n\n// entrada inválida: por segurança, desliga o aquecedor\nif (!Number.isFinite(erro) || !Number.isFinite(delta)) {\n    node.warn('fuzzy: esperado msg.payload = {erro, delta_erro} numéricos');\n    msg.payload = 0;\n    msg.topic = 'aquario/u';\n    return msg;\n}\n\nconst grausErro = fuzzificar(erro, MF_ERRO, UNIVERSO.erro);\nconst grausDelta = fuzzificar(delta, MF_DELTA, UNIVERSO.delta);\nconst { ativacao, regrasAtivas } = inferir(grausErro, grausDelta);\nlet u = defuzzificar(ativacao);\nif (u === null) u = 0;\nu = saturar(u, UNIVERSO.saida[0], UNIVERSO.saida[1]);\n\nmsg.fuzzy = { erro, delta_erro: delta, grausErro, grausDelta, ativacao, regrasAtivas };\nmsg.payload = Math.round(u * 100) / 100;\nmsg.topic = 'aquario/u';\nnode.status({ fill: 'green', shape: 'dot',\n    text: `e=${erro.toFixed(2)} de=${delta.toFixed(3)} u=${msg.payload}%` });\nreturn msg;\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 240,
+  "wires": [
+   [
+    "fzB_u",
+    "fzB_det"
+   ]
+  ]
+ },
+ {
+  "id": "fzB_u",
+  "type": "debug",
+  "z": "fzB_tab",
+  "name": "u (%)",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto",
+  "x": 670,
+  "y": 210,
+  "wires": []
+ },
+ {
+  "id": "fzB_det",
+  "type": "debug",
+  "z": "fzB_tab",
+  "name": "pertinências e regras ativas",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "fuzzy",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "x": 730,
+  "y": 270,
+  "wires": []
+ }
+]
