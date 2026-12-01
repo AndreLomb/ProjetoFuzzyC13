@@ -1,0 +1,1698 @@
+[
+  {
+    "id": "ctl_tab",
+    "type": "tab",
+    "label": "Controle Fuzzy - Aquário",
+    "disabled": false,
+    "info": "Loop: relógio -> erro/Δe -> fuzzy -> saturação -> planta -> MQTT.\nTópicos MQTT com prefixo c213fuzzy/aquario/"
+  },
+  {
+    "id": "c1",
+    "type": "comment",
+    "z": "ctl_tab",
+    "name": "1) Inicialização e set points de teste",
+    "info": "",
+    "x": 200,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "ini",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "Reiniciar (roda no Deploy)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 180,
+    "y": 80,
+    "wires": [
+      [
+        "fini"
+      ]
+    ]
+  },
+  {
+    "id": "fini",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Inicializa estado",
+    "func": "// Inicialização\nflow.set(\"T\", 20.0);\nflow.set(\"Tamb\", 20.0);\nflow.set(\"sp\", 26);\nflow.set(\"erro_ant\", undefined);\nflow.set(\"trocaAgua\", false);\nnode.status({fill:\"blue\", shape:\"dot\", text:\"reiniciado: T=20 °C, SP=26 °C\"});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sp1",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "SP1 = 24 °C",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "24",
+    "payloadType": "num",
+    "x": 150,
+    "y": 140,
+    "wires": [
+      [
+        "fsp"
+      ]
+    ]
+  },
+  {
+    "id": "sp2",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "SP2 = 26 °C",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "26",
+    "payloadType": "num",
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "fsp"
+      ]
+    ]
+  },
+  {
+    "id": "sp3",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "SP3 = 28 °C",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "28",
+    "payloadType": "num",
+    "x": 150,
+    "y": 220,
+    "wires": [
+      [
+        "fsp"
+      ]
+    ]
+  },
+  {
+    "id": "mqin_sp",
+    "type": "mqtt in",
+    "z": "ctl_tab",
+    "name": "SP vindo do dashboard",
+    "topic": "c213fuzzy/aquario/sp/set",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 270,
+    "wires": [
+      [
+        "fsp"
+      ]
+    ]
+  },
+  {
+    "id": "fsp",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Define SP",
+    "func": "// Define SP\nconst sp = Number(msg.payload);\nif (!Number.isFinite(sp) || sp < 20 || sp > 32) {\n    node.warn(\"SP inválido: \" + msg.payload);\n    return null;\n}\nflow.set(\"sp\", sp);\nnode.status({text: \"SP = \" + sp + \" °C\"});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 200,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c3",
+    "type": "comment",
+    "z": "ctl_tab",
+    "name": "Perturbações",
+    "info": "",
+    "x": 660,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "tb16",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "Sala a 16 °C",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "16",
+    "payloadType": "num",
+    "x": 630,
+    "y": 80,
+    "wires": [
+      [
+        "ftamb"
+      ]
+    ]
+  },
+  {
+    "id": "tb20",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "Sala a 20 °C",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "20",
+    "payloadType": "num",
+    "x": 630,
+    "y": 120,
+    "wires": [
+      [
+        "ftamb"
+      ]
+    ]
+  },
+  {
+    "id": "ftamb",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Define Tamb",
+    "func": "// Perturbação: temperatura da sala\nconst tamb = Number(msg.payload);\nif (!Number.isFinite(tamb) || tamb < 10 || tamb > 30) {\n    node.warn(\"Tamb inválida: \" + msg.payload);\n    return null;\n}\nflow.set(\"Tamb\", tamb);\nnode.status({text: \"Tamb = \" + tamb + \" °C\"});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 830,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "troca",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "Troca de 20% da água",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 660,
+    "y": 170,
+    "wires": [
+      [
+        "ftroca"
+      ]
+    ]
+  },
+  {
+    "id": "ftroca",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Pede troca",
+    "func": "// Perturbação: troca de água\nflow.set(\"trocaAgua\", true);\nnode.status({text: \"troca pedida\"});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 860,
+    "y": 170,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "mqin_tamb",
+    "type": "mqtt in",
+    "z": "ctl_tab",
+    "name": "Sala vinda do dashboard",
+    "topic": "c213fuzzy/aquario/tamb/set",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 660,
+    "y": 220,
+    "wires": [
+      [
+        "ftamb"
+      ]
+    ]
+  },
+  {
+    "id": "mqin_troca",
+    "type": "mqtt in",
+    "z": "ctl_tab",
+    "name": "Troca vinda do dashboard",
+    "topic": "c213fuzzy/aquario/troca/set",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 660,
+    "y": 260,
+    "wires": [
+      [
+        "ftroca"
+      ]
+    ]
+  },
+  {
+    "id": "mqin_reset",
+    "type": "mqtt in",
+    "z": "ctl_tab",
+    "name": "Reiniciar vindo do dashboard",
+    "topic": "c213fuzzy/aquario/reset/set",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 190,
+    "y": 310,
+    "wires": [
+      [
+        "fini"
+      ]
+    ]
+  },
+  {
+    "id": "c2",
+    "type": "comment",
+    "z": "ctl_tab",
+    "name": "2) Loop de controle",
+    "info": "",
+    "x": 250,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "tick",
+    "type": "inject",
+    "z": "ctl_tab",
+    "name": "Relógio Ts = 1 s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 410,
+    "wires": [
+      [
+        "fcalc"
+      ]
+    ]
+  },
+  {
+    "id": "fcalc",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Calcula erro e Δe",
+    "func": "// Passo 1: calcula erro e Δe\nconst sp      = flow.get(\"sp\") ?? 26;\nconst T       = flow.get(\"T\")  ?? 20;\nconst erroAnt = flow.get(\"erro_ant\");\n\nconst erro = sp - T;\nconst delta_erro = (erroAnt === undefined) ? 0 : erro - erroAnt;\nflow.set(\"erro_ant\", erro);\n\nmsg.passo = { sp: sp, T_ant: T, erro: erro, delta_erro: delta_erro };\nmsg.payload = { erro: erro, delta_erro: delta_erro };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 410,
+    "wires": [
+      [
+        "ffuz"
+      ]
+    ]
+  },
+  {
+    "id": "ffuz",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Controlador fuzzy",
+    "func": "// Passo 2: controlador fuzzy\n// =====================================================================\n// CONTROLADOR FUZZY (Mamdani): temperatura do aquário\n// Nó \"function\" do Node-RED  (Trabalho Final C213)\n//\n// ENTRADA  msg.payload = { erro: SP - T  [°C],  delta_erro: e[k] - e[k-1]  [°C/passo] }\n// SAÍDA    msg.payload = u, potência do aquecedor (número de 0 a 100 %)\n//          msg.topic   = \"aquario/u\"\n//          msg.fuzzy   = detalhes (pertinências e regras ativas), para depuração\n//\n// Etapas:  fuzzificar() -> inferir() -> defuzzificar()\n// =====================================================================\n\n// ---- universos de discurso ------------------------------------------\nconst UNIVERSO = {\n    erro:  [-8, 8],        // °C\n    delta: [-0.6, 0.6],    // °C por passo\n    saida: [0, 100]        // % de potência\n};\n\nconst TERMOS = ['NG', 'NP', 'Z', 'PP', 'PG'];\n\n// ---- funções de pertinência: trapézio [a, b, c, d] -------------------\n// sobe de a até b, vale 1 de b até c, desce de c até d.\n// Triângulo = trapézio com b == c.\nconst MF_ERRO = {\n    NG: [-8,   -8,   -3,   -0.5],\n    NP: [-3,   -0.5, -0.5,  0],\n    Z:  [-0.5,  0,    0,    0.5],\n    PP: [ 0,    0.5,  0.5,  3],\n    PG: [ 0.5,  3,    8,    8]\n};\nconst MF_DELTA = {\n    NG: [-0.6, -0.6, -0.6, -0.3],\n    NP: [-0.6, -0.3, -0.3,  0],\n    Z:  [-0.3,  0,    0,    0.3],\n    PP: [ 0,    0.3,  0.3,  0.6],\n    PG: [ 0.3,  0.6,  0.6,  0.6]\n};\n// saída: potência do aquecedor; Z fica no ponto de projeto (50 % mantém 26 °C)\nconst MF_SAIDA = {\n    NG: [ 0,  0, 10, 30],\n    NP: [10, 30, 30, 50],\n    Z:  [30, 50, 50, 70],\n    PP: [50, 70, 70, 90],\n    PG: [70, 90, 100, 100]\n};\n\n// ---- base de regras: REGRAS[termo do erro][termo do delta] -----------\n//            ∆e:  NG    NP    Z     PP    PG\nconst REGRAS = {\n    NG: { NG: 'NG', NP: 'NG', Z: 'NG', PP: 'NG', PG: 'NP' },\n    NP: { NG: 'NG', NP: 'NG', Z: 'NP', PP: 'Z',  PG: 'PP' },\n    Z:  { NG: 'NG', NP: 'NP', Z: 'Z',  PP: 'PP', PG: 'PG' },\n    PP: { NG: 'NP', NP: 'Z',  Z: 'PP', PP: 'PG', PG: 'PG' },\n    PG: { NG: 'PP', NP: 'PG', Z: 'PG', PP: 'PG', PG: 'PG' }\n};\n\n// ---- funções auxiliares ----------------------------------------------\nfunction saturar(x, min, max) {\n    return Math.min(Math.max(x, min), max);\n}\n\n// grau de pertinência de x no trapézio [a, b, c, d]\nfunction trapezio(x, [a, b, c, d]) {\n    if (x >= b && x <= c) return 1;               // platô (inclui os ombros)\n    if (x <= a || x >= d) return 0;               // fora do suporte\n    return x < b ? (x - a) / (b - a)              // rampa de subida\n                 : (d - x) / (d - c);             // rampa de descida\n}\n\n// 1) FUZZIFICAÇÃO: valor numérico -> grau em cada um dos 5 termos\nfunction fuzzificar(valor, conjuntos, universo) {\n    const x = saturar(valor, universo[0], universo[1]);\n    const graus = {};\n    for (const t of TERMOS) graus[t] = trapezio(x, conjuntos[t]);\n    return graus;\n}\n\n// 2) INFERÊNCIA (Mamdani): E = mínimo; regras com a mesma saída = máximo.\n// ativacao[t] é a altura em que o conjunto de saída t será recortado.\nfunction inferir(grausErro, grausDelta) {\n    const ativacao = { NG: 0, NP: 0, Z: 0, PP: 0, PG: 0 };\n    const regrasAtivas = [];\n    for (const te of TERMOS) {\n        for (const td of TERMOS) {\n            const w = Math.min(grausErro[te], grausDelta[td]);\n            if (w > 0) {\n                const ts = REGRAS[te][td];\n                ativacao[ts] = Math.max(ativacao[ts], w);\n                regrasAtivas.push({ erro: te, delta: td, saida: ts, grau: w });\n            }\n        }\n    }\n    return { ativacao, regrasAtivas };\n}\n\n// 3) DEFUZZIFICAÇÃO: centroide do conjunto agregado, amostrado em N pontos.\n//    mu(y) = max_t( min(ativacao[t], MF_SAIDA[t](y)) )\n//    u = soma(y * mu(y)) / soma(mu(y))\nfunction defuzzificar(ativacao) {\n    const [ymin, ymax] = UNIVERSO.saida;\n    const N = 200;                                // passo de 0,5 %\n    let numerador = 0, denominador = 0;\n    for (let i = 0; i <= N; i++) {\n        const y = ymin + (ymax - ymin) * i / N;\n        let mu = 0;\n        for (const t of TERMOS) {\n            const recortado = Math.min(ativacao[t], trapezio(y, MF_SAIDA[t]));\n            mu = Math.max(mu, recortado);         // agregação\n        }\n        numerador += y * mu;\n        denominador += mu;\n    }\n    return denominador > 0 ? numerador / denominador : null;\n}\n\n// ---- execução do nó ---------------------------------------------------\nconst entrada = msg.payload || {};\nconst erro = entrada.erro;\nconst delta = entrada.delta_erro;\n\n// entrada inválida: por segurança, desliga o aquecedor\nif (!Number.isFinite(erro) || !Number.isFinite(delta)) {\n    node.warn('fuzzy: esperado msg.payload = {erro, delta_erro} numéricos');\n    msg.payload = 0;\n    msg.topic = 'aquario/u';\n    return msg;\n}\n\nconst grausErro = fuzzificar(erro, MF_ERRO, UNIVERSO.erro);\nconst grausDelta = fuzzificar(delta, MF_DELTA, UNIVERSO.delta);\nconst { ativacao, regrasAtivas } = inferir(grausErro, grausDelta);\nlet u = defuzzificar(ativacao);\nif (u === null) u = 0;\nu = saturar(u, UNIVERSO.saida[0], UNIVERSO.saida[1]);\n\nmsg.fuzzy = { erro, delta_erro: delta, grausErro, grausDelta, ativacao, regrasAtivas };\nmsg.payload = Math.round(u * 100) / 100;\nmsg.topic = 'aquario/u';\nnode.status({ fill: 'green', shape: 'dot',\n    text: `e=${erro.toFixed(2)} de=${delta.toFixed(3)} u=${msg.payload}%` });\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 570,
+    "y": 410,
+    "wires": [
+      [
+        "fsat"
+      ]
+    ]
+  },
+  {
+    "id": "fsat",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Satura 0–100%",
+    "func": "// Passo 3: saturação 0–100 %\nlet u = Number(msg.payload);\nif (!Number.isFinite(u)) u = 0;\nu = Math.min(100, Math.max(0, u));\nmsg.payload = u;\nmsg.passo.u = u;\n\nif (flow.get(\"trocaAgua\") === true) {\n    msg.trocaAgua = true;\n    flow.set(\"trocaAgua\", false);\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 160,
+    "y": 490,
+    "wires": [
+      [
+        "fpla"
+      ]
+    ]
+  },
+  {
+    "id": "fpla",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Planta do aquário",
+    "func": "// Passo 4: planta do aquário\n// =====================================================================\n// PLANTA SIMULADA: temperatura da água de um aquário de 100 L\n// Nó \"function\" do Node-RED  (Trabalho Final C213)\n//\n// Modelo discreto de 1ª ordem (material \"Calibração da Planta\"):\n//     T[k] = a·T[k-1] + b·u[k] + (1 - a)·Tamb\n//\n//   T     temperatura da água (°C)              -> saída da planta\n//   u     potência do aquecedor (0 a 100 %)     -> vem do controlador fuzzy\n//   Tamb  temperatura do ar da sala (°C)        -> perturbação\n//   a     inércia térmica (0,95)  : a água guarda 95% do estado a cada passo\n//   b     ganho do aquecedor (0,006 °C por % por passo)\n//\n// Cada execução = 1 passo de simulação = 15 min do aquário real\n// (o inject roda a cada 1 s, então a simulação é ~900x acelerada).\n//\n// ENTRADA  msg.payload = u (número de 0 a 100)\n// SAÍDA    msg.payload = T (°C, 2 casas decimais)\n//          msg.topic   = \"aquario/temperatura\"\n//\n// Estado guardado no contexto do flow:\n//   flow.T     temperatura atual da água\n//   flow.Tamb  temperatura da sala (pode ser alterada pelo dashboard)\n// =====================================================================\n\n// ---- parâmetros calibrados (ver seção 4.8 do relatório) -------------\nconst a = 0.95;      // inércia: (1-a) = fração do \"desequilíbrio\" trocada por passo\nconst b = 0.006;     // ganho: 250 W x 0,048 K/W x (1-a) / 100\nconst T_INICIAL = 20.0;   // água começa na temperatura da sala\n\n// ---- leitura do estado e da perturbação -----------------------------\nlet T    = flow.get('T');\nlet Tamb = flow.get('Tamb');\nif (T === undefined)    T = T_INICIAL;\nif (Tamb === undefined) Tamb = 20.0;\n\n// ---- entrada do controlador, saturada nos limites físicos ----------\nlet u = Number(msg.payload);\nif (isNaN(u)) u = 0;\nu = Math.min(Math.max(u, 0), 100);\n\n// ---- troca parcial de água (perturbação opcional) ------------------\n// se chegar msg.trocaAgua = true, 20% da água é trocada por água a Tamb\nif (msg.trocaAgua === true) {\n    T = 0.8 * T + 0.2 * Tamb;\n}\n\n// ---- equação da planta ---------------------------------------------\nT = a * T + b * u + (1 - a) * Tamb;\n\n// ---- guarda o estado e publica -------------------------------------\nflow.set('T', T);\nmsg.payload = Math.round(T * 100) / 100;\nmsg.topic = 'aquario/temperatura';\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 370,
+    "y": 490,
+    "wires": [
+      [
+        "fpub"
+      ]
+    ]
+  },
+  {
+    "id": "fpub",
+    "type": "function",
+    "z": "ctl_tab",
+    "name": "Prepara publicação",
+    "func": "// Passo 5: publicação MQTT\nconst p = msg.passo;\nconst T = msg.payload;\nconst base = \"c213fuzzy/aquario\";\n\nconst r = (x, n) => Math.round(x * 10**n) / 10**n;\nconst saidas = [\n    { topic: base + \"/sp\",          payload: p.sp },\n    { topic: base + \"/temperatura\", payload: T },\n    { topic: base + \"/erro\",        payload: r(p.sp - T, 3) },\n    { topic: base + \"/delta_erro\",  payload: r(p.delta_erro, 3) },\n    { topic: base + \"/u\",           payload: r(p.u, 2) },\n    { topic: base + \"/tamb\",        payload: flow.get(\"Tamb\") },\n    { topic: base + \"/fuzzy\",       payload: { regras: (msg.fuzzy ? msg.fuzzy.regrasAtivas : [])\n                                         .map(q => ({ ...q, grau: r(q.grau, 3) })) } }\n];\nnode.status({text: `SP=${p.sp}  T=${T.toFixed(2)} °C  u=${p.u.toFixed(1)}%`});\nreturn [saidas];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 590,
+    "y": 490,
+    "wires": [
+      [
+        "mqout",
+        "dbg"
+      ]
+    ]
+  },
+  {
+    "id": "mqout",
+    "type": "mqtt out",
+    "z": "ctl_tab",
+    "name": "Publica no broker",
+    "topic": "",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 820,
+    "y": 470,
+    "wires": []
+  },
+  {
+    "id": "dbg",
+    "type": "debug",
+    "z": "ctl_tab",
+    "name": "Ver mensagens",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 820,
+    "y": 520,
+    "wires": []
+  },
+  {
+    "id": "mqtt_broker",
+    "type": "mqtt-broker",
+    "name": "Broker do grupo",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "dash_tab",
+    "type": "tab",
+    "label": "Dashboard",
+    "disabled": false,
+    "info": "Dashboard 2.0: recebe os dados via MQTT e envia comandos (SP, perturbações, reinício)."
+  },
+  {
+    "id": "d_base",
+    "type": "ui-base",
+    "name": "Aquário fuzzy",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "none",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "d_theme",
+    "type": "ui-theme",
+    "name": "Tema padrão",
+    "colors": {
+      "surface": "#0d74ce",
+      "primary": "#0d74ce",
+      "bgPage": "#f9f9fb",
+      "groupBg": "#ffffff",
+      "groupOutline": "#d9d9e0"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "d_page",
+    "type": "ui-page",
+    "name": "Controle de temperatura do aquário",
+    "ui": "d_base",
+    "path": "/aquario",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "d_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_val",
+    "type": "ui-group",
+    "name": "Valores atuais",
+    "page": "d_page",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_sp",
+    "type": "ui-group",
+    "name": "Set point",
+    "page": "d_page",
+    "width": "4",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_pert",
+    "type": "ui-group",
+    "name": "Perturbações e experimento",
+    "page": "d_page",
+    "width": "4",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_reg",
+    "type": "ui-group",
+    "name": "Regras fuzzy ativas",
+    "page": "d_page",
+    "width": "4",
+    "height": "1",
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_temp",
+    "type": "ui-group",
+    "name": "Temperatura da água: set point × medida",
+    "page": "d_page",
+    "width": "12",
+    "height": "1",
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_u",
+    "type": "ui-group",
+    "name": "Saída do controlador (potência do aquecedor)",
+    "page": "d_page",
+    "width": "12",
+    "height": "1",
+    "order": 6,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "c_sp",
+    "type": "comment",
+    "z": "dash_tab",
+    "name": "1) Set points: SP1–SP3 fixos + SP manual",
+    "info": "",
+    "x": 220,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "b_sp1",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "name": "SP1 · 24 °C",
+    "label": "SP1 · 24 °C",
+    "order": 1,
+    "width": "4",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "thermometer",
+    "iconPosition": "left",
+    "payload": "24",
+    "payloadType": "num",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 160,
+    "y": 80,
+    "wires": [
+      [
+        "mq_sp_out"
+      ]
+    ]
+  },
+  {
+    "id": "b_sp2",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "name": "SP2 · 26 °C",
+    "label": "SP2 · 26 °C",
+    "order": 2,
+    "width": "4",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "thermometer",
+    "iconPosition": "left",
+    "payload": "26",
+    "payloadType": "num",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 160,
+    "y": 120,
+    "wires": [
+      [
+        "mq_sp_out"
+      ]
+    ]
+  },
+  {
+    "id": "b_sp3",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "name": "SP3 · 28 °C",
+    "label": "SP3 · 28 °C",
+    "order": 3,
+    "width": "4",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "thermometer",
+    "iconPosition": "left",
+    "payload": "28",
+    "payloadType": "num",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 160,
+    "y": 160,
+    "wires": [
+      [
+        "mq_sp_out"
+      ]
+    ]
+  },
+  {
+    "id": "i_ini",
+    "type": "inject",
+    "z": "dash_tab",
+    "name": "Valores iniciais",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 140,
+    "y": 220,
+    "wires": [
+      [
+        "f_iniv"
+      ]
+    ]
+  },
+  {
+    "id": "f_iniv",
+    "type": "function",
+    "z": "dash_tab",
+    "name": "Valores iniciais",
+    "func": "// Valores iniciais do SP manual e do slider da sala\nflow.set(\"manual\", 25);\nreturn [{ payload: 25 }, { payload: 20 }];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 350,
+    "y": 220,
+    "wires": [
+      [
+        "n_man"
+      ],
+      [
+        "s_tamb"
+      ]
+    ]
+  },
+  {
+    "id": "n_man",
+    "type": "ui-number-input",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "name": "SP manual (°C)",
+    "label": "SP manual (°C)",
+    "order": 4,
+    "width": "3",
+    "height": "1",
+    "topic": "manual",
+    "topicType": "str",
+    "min": 20,
+    "max": 32,
+    "step": 0.5,
+    "tooltip": "",
+    "delay": 300,
+    "passthru": false,
+    "sendOnDelay": false,
+    "sendOnBlur": true,
+    "sendOnEnter": true,
+    "className": "",
+    "clearable": false,
+    "icon": "",
+    "iconPosition": "left",
+    "iconInnerPosition": "inside",
+    "spinner": "default",
+    "x": 160,
+    "y": 280,
+    "wires": [
+      [
+        "f_guarda"
+      ]
+    ]
+  },
+  {
+    "id": "f_guarda",
+    "type": "function",
+    "z": "dash_tab",
+    "name": "Guarda SP manual",
+    "func": "// Guarda o valor digitado no SP manual\nconst v = Number(msg.payload);\nif (!Number.isFinite(v) || v < 20 || v > 32) return null;\nflow.set(\"manual\", v);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 280,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "b_manual",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "name": "Aplicar",
+    "label": "Aplicar",
+    "order": 5,
+    "width": "1",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "iconPosition": "left",
+    "payload": "manual",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 160,
+    "y": 320,
+    "wires": [
+      [
+        "f_envsp"
+      ]
+    ]
+  },
+  {
+    "id": "f_envsp",
+    "type": "function",
+    "z": "dash_tab",
+    "name": "Envia SP manual",
+    "func": "// Botão Aplicar: envia o SP manual guardado\nconst v = flow.get(\"manual\");\nif (!Number.isFinite(v)) return null;\nreturn { payload: v };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 320,
+    "wires": [
+      [
+        "mq_sp_out"
+      ]
+    ]
+  },
+  {
+    "id": "mq_sp_out",
+    "type": "mqtt out",
+    "z": "dash_tab",
+    "name": "Envia SP",
+    "topic": "c213fuzzy/aquario/sp/set",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 600,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "tx_sp",
+    "type": "ui-text",
+    "z": "dash_tab",
+    "group": "g_sp",
+    "order": 6,
+    "width": "4",
+    "height": "1",
+    "name": "SP atual (°C)",
+    "label": "SP atual (°C)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "wrapText": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 600,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "c_pert",
+    "type": "comment",
+    "z": "dash_tab",
+    "name": "2) Perturbações e reinício do experimento",
+    "info": "",
+    "x": 210,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "s_tamb",
+    "type": "ui-slider",
+    "z": "dash_tab",
+    "group": "g_pert",
+    "name": "Temperatura da sala",
+    "label": "Temperatura da sala (°C)",
+    "tooltip": "",
+    "order": 1,
+    "width": "4",
+    "height": "1",
+    "passthru": false,
+    "outs": "end",
+    "topic": "topic",
+    "topicType": "msg",
+    "thumbLabel": "always",
+    "showTicks": "false",
+    "min": 10,
+    "max": 30,
+    "step": 0.5,
+    "className": "",
+    "iconPrepend": "",
+    "iconAppend": "",
+    "color": "",
+    "colorTrack": "",
+    "colorThumb": "",
+    "showTextField": false,
+    "x": 170,
+    "y": 450,
+    "wires": [
+      [
+        "mq_tamb"
+      ]
+    ]
+  },
+  {
+    "id": "mq_tamb",
+    "type": "mqtt out",
+    "z": "dash_tab",
+    "name": "Envia Tamb",
+    "topic": "c213fuzzy/aquario/tamb/set",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 420,
+    "y": 450,
+    "wires": []
+  },
+  {
+    "id": "tx_tamb",
+    "type": "ui-text",
+    "z": "dash_tab",
+    "group": "g_pert",
+    "order": 2,
+    "width": "4",
+    "height": "1",
+    "name": "Sala agora (°C)",
+    "label": "Sala agora (°C)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "wrapText": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 420,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "b_troca",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_pert",
+    "name": "Troca de 20% da água",
+    "label": "Troca de 20% da água",
+    "order": 3,
+    "width": "4",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "water",
+    "iconPosition": "left",
+    "payload": "1",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 170,
+    "y": 550,
+    "wires": [
+      [
+        "mq_troca"
+      ]
+    ]
+  },
+  {
+    "id": "mq_troca",
+    "type": "mqtt out",
+    "z": "dash_tab",
+    "name": "Envia troca",
+    "topic": "c213fuzzy/aquario/troca/set",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 420,
+    "y": 550,
+    "wires": []
+  },
+  {
+    "id": "b_reset",
+    "type": "ui-button",
+    "z": "dash_tab",
+    "group": "g_pert",
+    "name": "Reiniciar experimento",
+    "label": "Reiniciar experimento",
+    "order": 4,
+    "width": "4",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "restart",
+    "iconPosition": "left",
+    "payload": "1",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "#b33a3a",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 170,
+    "y": 610,
+    "wires": [
+      [
+        "mq_reset",
+        "f_limpa"
+      ]
+    ]
+  },
+  {
+    "id": "mq_reset",
+    "type": "mqtt out",
+    "z": "dash_tab",
+    "name": "Envia reinício",
+    "topic": "c213fuzzy/aquario/reset/set",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 420,
+    "y": 610,
+    "wires": []
+  },
+  {
+    "id": "f_limpa",
+    "type": "function",
+    "z": "dash_tab",
+    "name": "Limpa gráficos",
+    "func": "// Ao reiniciar: limpa os gráficos e volta o slider da sala para 20 °C\nreturn [{ payload: [] }, { payload: 20 }];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 660,
+    "wires": [
+      [
+        "ch_temp",
+        "ch_u"
+      ],
+      [
+        "s_tamb"
+      ]
+    ]
+  },
+  {
+    "id": "c_rec",
+    "type": "comment",
+    "z": "dash_tab",
+    "name": "3) Recepção dos dados (MQTT → dashboard)",
+    "info": "",
+    "x": 230,
+    "y": 740,
+    "wires": []
+  },
+  {
+    "id": "mq_in",
+    "type": "mqtt in",
+    "z": "dash_tab",
+    "name": "Dados do controle",
+    "topic": "c213fuzzy/aquario/+",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 880,
+    "wires": [
+      [
+        "f_rot"
+      ]
+    ]
+  },
+  {
+    "id": "f_rot",
+    "type": "function",
+    "z": "dash_tab",
+    "name": "Roteia por tópico",
+    "func": "// Distribui cada tópico MQTT para o widget certo\nconst nome = msg.topic.split(\"/\").pop();\nconst out = [null, null, null, null, null, null, null, null];\n\nif (nome === \"fuzzy\") {\n    const regras = (msg.payload && msg.payload.regras) || [];\n    out[7] = { payload: regras\n        .sort((a, b) => b.grau - a.grau)\n        .map(q => ({ \"Erro\": q.erro, \"Δe\": q.delta, \"Saída\": q.saida, \"Grau\": q.grau })) };\n    return out;\n}\n\nconst v = Number(msg.payload);\nif (!Number.isFinite(v)) return null;\nswitch (nome) {\n    case \"sp\":          out[0] = { topic: \"Set point\", payload: v }; out[4] = { payload: v }; break;\n    case \"temperatura\": out[0] = { topic: \"Temperatura\", payload: v }; out[1] = { payload: v }; break;\n    case \"erro\":        out[2] = { payload: v }; break;\n    case \"u\":           out[3] = { topic: \"Potência\", payload: v }; break;\n    case \"delta_erro\":  out[5] = { payload: v }; break;\n    case \"tamb\":        out[6] = { payload: v }; break;\n    default: return null;\n}\nreturn out;",
+    "outputs": 8,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 880,
+    "wires": [
+      [
+        "ch_temp"
+      ],
+      [
+        "ga_temp"
+      ],
+      [
+        "ga_erro"
+      ],
+      [
+        "ga_u",
+        "ch_u"
+      ],
+      [
+        "tx_sp"
+      ],
+      [
+        "ga_de"
+      ],
+      [
+        "tx_tamb"
+      ],
+      [
+        "tb_reg"
+      ]
+    ],
+    "outputLabels": [
+      "gráfico T",
+      "gauge T",
+      "gauge erro",
+      "saída u",
+      "SP atual",
+      "gauge Δe",
+      "sala",
+      "regras"
+    ]
+  },
+  {
+    "id": "ga_temp",
+    "type": "ui-gauge",
+    "z": "dash_tab",
+    "name": "Temperatura",
+    "group": "g_val",
+    "order": 1,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Temperatura",
+    "alwaysShowTitle": false,
+    "floatingTitlePosition": "top-left",
+    "units": "°C",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "color": "#4a90d9",
+        "from": 15
+      },
+      {
+        "color": "#5CD65C",
+        "from": 22
+      },
+      {
+        "color": "#EA5353",
+        "from": 30
+      }
+    ],
+    "min": 15,
+    "max": 35,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 660,
+    "y": 820,
+    "wires": []
+  },
+  {
+    "id": "ga_erro",
+    "type": "ui-gauge",
+    "z": "dash_tab",
+    "name": "Erro (SP − T)",
+    "group": "g_val",
+    "order": 2,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Erro (SP − T)",
+    "alwaysShowTitle": false,
+    "floatingTitlePosition": "top-left",
+    "units": "°C",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "color": "#EA5353",
+        "from": -8
+      },
+      {
+        "color": "#5CD65C",
+        "from": -1
+      },
+      {
+        "color": "#EA5353",
+        "from": 1
+      }
+    ],
+    "min": -8,
+    "max": 8,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 660,
+    "y": 860,
+    "wires": []
+  },
+  {
+    "id": "ga_de",
+    "type": "ui-gauge",
+    "z": "dash_tab",
+    "name": "Variação do erro (Δe)",
+    "group": "g_val",
+    "order": 3,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Variação do erro (Δe)",
+    "alwaysShowTitle": false,
+    "floatingTitlePosition": "top-left",
+    "units": "°C/passo",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "color": "#EA5353",
+        "from": -0.6
+      },
+      {
+        "color": "#5CD65C",
+        "from": -0.1
+      },
+      {
+        "color": "#EA5353",
+        "from": 0.1
+      }
+    ],
+    "min": -0.6,
+    "max": 0.6,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 660,
+    "y": 900,
+    "wires": []
+  },
+  {
+    "id": "ga_u",
+    "type": "ui-gauge",
+    "z": "dash_tab",
+    "name": "Aquecedor",
+    "group": "g_val",
+    "order": 4,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Aquecedor",
+    "alwaysShowTitle": false,
+    "floatingTitlePosition": "top-left",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "color": "#5CD65C",
+        "from": 0
+      },
+      {
+        "color": "#FFC800",
+        "from": 70
+      },
+      {
+        "color": "#EA5353",
+        "from": 90
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 660,
+    "y": 940,
+    "wires": []
+  },
+  {
+    "id": "tb_reg",
+    "type": "ui-table",
+    "z": "dash_tab",
+    "group": "g_reg",
+    "name": "Regras ativas",
+    "label": "",
+    "order": 1,
+    "width": "4",
+    "height": "4",
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": "",
+    "x": 650,
+    "y": 980,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ch_temp",
+    "type": "ui-chart",
+    "z": "dash_tab",
+    "group": "g_temp",
+    "name": "Temperatura (°C)",
+    "label": "Temperatura (°C)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "°C",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "15",
+    "ymax": "35",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "false",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "5",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#D62728",
+      "#0095FF",
+      "#FF7F0E",
+      "#2CA02C",
+      "#A347E1",
+      "#D62728",
+      "#FF9896",
+      "#9467BD",
+      "#C5B0D5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "12",
+    "height": "6",
+    "className": "",
+    "interpolation": "linear",
+    "x": 660,
+    "y": 760,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ch_u",
+    "type": "ui-chart",
+    "z": "dash_tab",
+    "group": "g_u",
+    "name": "Potência (%)",
+    "label": "Potência (%)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "%",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "100",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "false",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "5",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#FF7F0E",
+      "#0095FF",
+      "#FF7F0E",
+      "#2CA02C",
+      "#A347E1",
+      "#D62728",
+      "#FF9896",
+      "#9467BD",
+      "#C5B0D5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "12",
+    "height": "6",
+    "className": "",
+    "interpolation": "linear",
+    "x": 660,
+    "y": 1020,
+    "wires": [
+      []
+    ]
+  }
+]
