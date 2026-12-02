@@ -22,3 +22,12 @@ relatorio/          relatórios em PDF
 5. Abra o dashboard em <http://localhost:1880/dashboard>.
 
 Para conferir o controlador fuzzy fora do Node-RED: `node codigo/testes_fuzzy.js`.
+
+## Reproduzir os resultados da seção 4.10
+
+Na raiz do repositório:
+
+```
+node codigo/experimentos_malha_fechada.js
+python codigo/graficos_resultados.py
+```
